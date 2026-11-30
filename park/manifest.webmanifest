@@ -1,0 +1,28 @@
+{
+  "name": "Polestar 4 주차 확인",
+  "short_name": "Polestar 주차",
+  "description": "폴스타 4가 마지막으로 주차한 위치와 사진을 폰에서 바로 확인합니다.",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "/malmun-english/park/",
+  "scope": "/malmun-english/park/",
+  "id": "/malmun-english/park/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#12151a",
+  "theme_color": "#12151a",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
