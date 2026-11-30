@@ -1,0 +1,37 @@
+{
+  "name": "말문 영어 — 입이 트이는 영어 회화 트레이닝",
+  "short_name": "말문 영어",
+  "description": "레벨별 160문장을 듣고, 직접 말하고, 바로 채점받는 영어 회화 트레이닝. 설치 없이 브라우저에서 바로.",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F4F2EB",
+  "theme_color": "#1F6B54",
+  "categories": [
+    "education",
+    "productivity"
+  ],
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

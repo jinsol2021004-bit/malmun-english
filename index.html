@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#1F6B54">
+<meta name="format-detection" content="telephone=no">
+<title>말문 영어 — 입이 트이는 영어 회화 트레이닝</title>
+<meta name="description" content="레벨별 160문장을 듣고, 직접 말하고, 바로 채점받는 영어 회화 트레이닝. 설치 없이 브라우저에서 바로 시작하세요.">
+<meta name="color-scheme" content="light dark">
+<meta name="referrer" content="no-referrer">
+
+<!-- 아이폰 홈 화면(PWA) -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="말문 영어">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="application-name" content="말문 영어">
+
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app">
+  <header class="appbar" id="appbar"></header>
+  <main class="view" id="view" tabindex="-1"></main>
+  <nav class="tabs" id="tabs" aria-label="주요 메뉴" hidden>
+    <button class="tab" data-act="tab" data-tab="home" aria-label="학습">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.2 12 4l8 7.2"/><path d="M6 10.2V20h12v-9.8"/></svg>
+      <span>학습</span>
+    </button>
+    <button class="tab" data-act="tab" data-tab="roleplay" aria-label="회화">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v10H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg>
+      <span>회화</span>
+    </button>
+    <button class="tab" data-act="tab" data-tab="record" aria-label="기록">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V6"/><path d="M4 20h16"/><rect x="7.5" y="12" width="3" height="5"/><rect x="12.5" y="9" width="3" height="8"/><rect x="17" y="6" width="3" height="11"/></svg>
+      <span>기록</span>
+    </button>
+    <button class="tab" data-act="tab" data-tab="settings" aria-label="설정">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v2.2M12 18.8V21M3 12h2.2M18.8 12H21M5.6 5.6l1.6 1.6M16.8 16.8l1.6 1.6M18.4 5.6l-1.6 1.6M7.2 16.8l-1.6 1.6"/></svg>
+      <span>설정</span>
+    </button>
+  </nav>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+<div class="sheet" id="sheet" hidden><div class="sheet-panel" id="sheetPanel"></div></div>
+<noscript>
+  <div style="padding:24px;font-family:system-ui,sans-serif;line-height:1.6">
+    <b>말문 영어</b><br>이 학습 앱은 자바스크립트가 필요해요. 브라우저 설정에서 자바스크립트를 켜 주세요.
+  </div>
+</noscript>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
