@@ -121,7 +121,7 @@
 </div>
 <div id="list"></div>
 
-<div id="notice" class="hidden"></div>
+<div id="notice" class="notice hidden"></div>
 
 <div class="hint">
   홈 화면에 추가하면 앱처럼 바로 열려요.<br>
@@ -139,6 +139,7 @@
 
   var items = [];
   var selected = 0;
+  var loadFailed = false;
 
   function $(id) { return document.getElementById(id); }
 
@@ -206,6 +207,7 @@
     $('list').innerHTML = '';
     $('listNote').textContent = '';
     $('notice').classList.add('hidden');
+    loadFailed = false;
 
     return jsonp().then(function (data) {
       items = Array.isArray(data) ? data : [];
@@ -214,6 +216,7 @@
       renderList();
     }).catch(function (err) {
       items = [];
+      loadFailed = true;
       renderHero();
       $('list').innerHTML = '';
       $('listNote').textContent = '';
@@ -233,7 +236,9 @@
   function renderHero() {
     var hero = $('hero');
     if (!items.length) {
-      hero.innerHTML = '<div class="state"><b>아직 저장된 주차 사진이 없어요</b>차에서 P단에 두면<br>사진과 위치가 자동으로 올라옵니다.</div>';
+      hero.innerHTML = loadFailed
+        ? '<div class="state"><b>주차 기록을 불러오지 못했어요</b>아래 안내를 확인해 주세요.</div>'
+        : '<div class="state"><b>아직 저장된 주차 사진이 없어요</b>차에서 P단에 두면<br>사진과 위치가 자동으로 올라옵니다.</div>';
       return;
     }
 
