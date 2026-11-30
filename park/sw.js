@@ -1,5 +1,5 @@
 /* Polestar 4 주차 확인 — 최소 서비스 워커 (오프라인 껍데기 캐시) */
-var CACHE = 'p4-park-v1';
+var CACHE = 'p4-park-v2';
 var ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', function (e) {
