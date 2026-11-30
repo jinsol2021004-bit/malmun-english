@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PROBE Polestar 4 주차 확인</title>
+<meta name="description" content="폴스타 4가 마지막으로 주차한 위치와 사진을 폰에서 바로 확인합니다.">
+<meta name="theme-color" content="#12151a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Polestar 주차">
+<meta name="robots" content="noindex, nofollow">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" sizes="512x512" href="icon-512.png">
+<style>
+  :root{
+    --bg:#12151a; --card:#1c212a; --card2:#222832; --line:#2d3442;
+    --text:#f5f7fa; --dim:#9aa4b4; --accent:#ff753c;
+    --naver:#03c75a; --kakao:#fee500;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{background:var(--bg);color:var(--text)}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;
+    padding:calc(14px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom));
+    max-width:520px;margin:0 auto;min-height:100vh;
+  }
+  .top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:16px}
+  .brand{font-size:11px;color:var(--accent);font-weight:800;letter-spacing:2px}
+  .title{font-size:22px;font-weight:800;margin-top:3px;letter-spacing:-.4px}
+  .btn{
+    background:var(--card2);color:#e0e6ee;border:1px solid var(--line);border-radius:14px;
+    padding:9px 14px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;
+  }
+  .btn:active{transform:scale(.97)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:12px;margin-bottom:16px}
+  .photo{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:13px;background:#262d3a;display:block}
+  .ph-fallback{
+    width:100%;aspect-ratio:16/10;border-radius:13px;background:#262d3a;
+    display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;
+    font-size:13px;color:var(--dim);line-height:1.6;
+  }
+  .ph-fallback a{color:var(--accent);font-weight:700;text-decoration:none}
+  .meta{margin-top:12px;padding:0 2px 2px}
+  .time{font-size:17px;font-weight:800;letter-spacing:-.3px}
+  .name{font-size:11.5px;color:#6b7688;margin-top:4px;word-break:break-all}
+  .gps{font-size:12.5px;color:var(--dim);margin-top:5px;line-height:1.5}
+  .maps{display:flex;gap:8px;margin-top:12px}
+  .map-btn{flex:1;text-align:center;padding:12px 6px;border-radius:12px;font-size:13px;font-weight:800;text-decoration:none;letter-spacing:-.3px}
+  .naver{background:var(--naver);color:#fff}
+  .kakao{background:var(--kakao);color:#191919}
+  .sub-acts{display:flex;gap:8px;margin-top:8px}
+  .sub-acts>*{flex:1;padding:9px;font-size:12px;text-align:center;text-decoration:none;border-radius:11px}
+  .ghost{background:transparent;border:1px solid var(--line);color:#cfd6e2;font-weight:700}
+  .sec{display:flex;align-items:center;justify-content:space-between;margin:6px 2px 10px}
+  .sec h2{font-size:15px;font-weight:800;letter-spacing:-.3px}
+  .sec span{font-size:12px;color:var(--dim)}
+  .row{
+    display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid transparent;
+    border-radius:16px;padding:9px 11px;margin-bottom:8px;cursor:pointer;
+  }
+  .row.on{border-color:var(--accent);background:#242a35}
+  .thumb{width:62px;height:47px;border-radius:9px;object-fit:cover;background:#2b3240;flex:0 0 auto}
+  .thumb.empty{display:flex;align-items:center;justify-content:center;font-size:10px;color:#6b7688}
+  .row .t{font-size:14px;font-weight:700}
+  .row .s{font-size:11.5px;color:var(--dim);margin-top:3px}
+  .state{padding:54px 20px;text-align:center;color:var(--dim);font-size:14px;line-height:1.75}
+  .state b{color:var(--text);display:block;font-size:16px;margin-bottom:8px;font-weight:800}
+  .notice{background:#1d1a16;border:1px solid #4a3524;border-radius:20px;padding:18px;margin-bottom:16px}
+  .notice h3{font-size:15.5px;font-weight:800;color:#ffb489;margin-bottom:10px}
+  .notice ol{margin:0 0 4px 18px;font-size:13px;line-height:1.85;color:#dcd2c8}
+  .notice p{font-size:12.5px;color:#a99e93;line-height:1.7;margin-top:10px}
+  .notice a{color:var(--accent);font-weight:700}
+  .notice .code{display:block;margin-top:8px;font-size:10.5px;color:#6d6259;word-break:break-all}
+  .hint{font-size:11.5px;color:#5f6a7b;line-height:1.8;margin-top:18px;text-align:center}
+  .hint b{color:#8792a4}
+  /* PIN */
+  #pinGate{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:24px;z-index:20}
+  .pin-box{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:26px 22px;text-align:center;width:100%;max-width:330px}
+  .pin-box .sub{font-size:13px;color:var(--dim);margin-top:6px}
+  .pin-in{
+    width:100%;font-size:26px;letter-spacing:12px;text-align:center;padding:12px 12px 12px 24px;
+    border-radius:14px;border:1px solid #3a4354;background:var(--bg);color:#fff;margin:20px auto 14px;display:block;font-weight:700;
+  }
+  .pin-in:focus{outline:none;border-color:var(--accent)}
+  .pin-go{width:100%;padding:14px;border-radius:14px;border:none;background:var(--accent);color:#fff;font-size:15px;font-weight:800;cursor:pointer}
+  .err{color:#ff6b5b;font-size:12.5px;margin-top:12px;min-height:16px}
+  .spin{display:inline-block;animation:sp .9s linear infinite}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  .hidden{display:none!important}
+</style>
+</head>
+<body>
+
+<div id="pinGate" class="hidden">
+  <div class="pin-box">
+    <div class="brand">POLESTAR 4</div>
+    <div class="title" style="font-size:19px;margin-top:6px">주차 확인 잠금</div>
+    <div class="sub">4자리 숫자를 입력해 주세요</div>
+    <input id="pinInput" class="pin-in" type="password" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="••••">
+    <button class="pin-go" id="pinGo">확인</button>
+    <div id="pinErr" class="err"></div>
+  </div>
+</div>
+
+<div class="top">
+  <div>
+    <div class="brand">POLESTAR 4</div>
+    <div class="title">내 차 주차 위치</div>
+  </div>
+  <button class="btn" id="refreshBtn">새로고침</button>
+</div>
+
+<div id="hero" class="card"></div>
+
+<div class="sec">
+  <h2>최근 주차 기록</h2>
+  <span id="listNote"></span>
+</div>
+<div id="list"></div>
+
+<div id="notice" class="hidden"></div>
+
+<div class="hint">
+  홈 화면에 추가하면 앱처럼 바로 열려요.<br>
+  Chrome은 오른쪽 위 ⋮ → <b>홈 화면에 추가</b> · 아이폰은 공유 → <b>홈 화면에 추가</b>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var ENDPOINT = './_mock.js';
+  var PIN = '0000';
+  var KEY = 'p4_ok';
+  var TIMEOUT_MS = 15000;
+
+  var items = [];
+  var selected = 0;
+
+  function $(id) { return document.getElementById(id); }
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+    });
+  }
+
+  function isGps(it) {
+    return !!(it && it.lat && it.lon && it.lat !== '0' && it.lon !== '0');
+  }
+
+  // ---------- PIN gate ----------
+  function unlocked() {
+    try { return sessionStorage.getItem(KEY) === '1'; } catch (e) { return false; }
+  }
+
+  function showGate() {
+    $('pinGate').classList.remove('hidden');
+    setTimeout(function () { try { $('pinInput').focus(); } catch (e) {} }, 150);
+  }
+
+  function unlock() {
+    var v = ($('pinInput').value || '').trim();
+    if (v === PIN) {
+      try { sessionStorage.setItem(KEY, '1'); } catch (e) {}
+      $('pinGate').classList.add('hidden');
+      boot();
+    } else {
+      $('pinErr').textContent = '비밀번호가 맞지 않아요';
+      $('pinInput').value = '';
+      try { $('pinInput').focus(); } catch (e) {}
+    }
+  }
+
+  $('pinGo').addEventListener('click', unlock);
+  $('pinInput').addEventListener('keydown', function (e) { if (e.key === 'Enter') unlock(); });
+
+  // ---------- parking data (JSONP) ----------
+  function jsonp() {
+    return new Promise(function (resolve, reject) {
+      var script = document.createElement('script');
+      var done = false;
+      var timer = setTimeout(function () { finish(new Error('timeout')); }, TIMEOUT_MS);
+
+      function finish(err, data) {
+        if (done) return;
+        done = true;
+        clearTimeout(timer);
+        window.__p4ParkCb = function () {};
+        if (script.parentNode) script.parentNode.removeChild(script);
+        if (err) { reject(err); } else { resolve(data); }
+      }
+
+      window.__p4ParkCb = function (data) { finish(null, data); };
+      script.onerror = function () { finish(new Error('load')); };
+      script.src = ENDPOINT + '?callback=__p4ParkCb&_=' + Date.now();
+      document.head.appendChild(script);
+    });
+  }
+
+  function load() {
+    $('hero').innerHTML = '<div class="state"><span class="spin" style="font-size:22px;color:var(--accent)">◔</span><br><br>주차 기록을 불러오는 중…</div>';
+    $('list').innerHTML = '';
+    $('listNote').textContent = '';
+    $('notice').classList.add('hidden');
+
+    return jsonp().then(function (data) {
+      items = Array.isArray(data) ? data : [];
+      selected = 0;
+      renderHero();
+      renderList();
+    }).catch(function (err) {
+      items = [];
+      renderHero();
+      $('list').innerHTML = '';
+      $('listNote').textContent = '';
+      showNotice(err);
+    });
+  }
+
+  // ---------- render ----------
+  function mapLinks(it) {
+    var naver = 'https://map.naver.com/?lng=' + encodeURIComponent(it.lon) +
+      '&lat=' + encodeURIComponent(it.lat) + '&title=' + encodeURIComponent('내차주차위치');
+    var kakao = 'https://map.kakao.com/link/map/' + encodeURIComponent('내차주차위치') +
+      ',' + encodeURIComponent(it.lat) + ',' + encodeURIComponent(it.lon);
+    return { naver: naver, kakao: kakao };
+  }
+
+  function renderHero() {
+    var hero = $('hero');
+    if (!items.length) {
+      hero.innerHTML = '<div class="state"><b>아직 저장된 주차 사진이 없어요</b>차에서 P단에 두면<br>사진과 위치가 자동으로 올라옵니다.</div>';
+      return;
+    }
+
+    var it = items[selected] || items[0];
+    var html = '';
+
+    if (it.dataUrl) {
+      html = '<img class="photo" src="' + esc(it.dataUrl) + '" alt="주차 사진">';
+    } else {
+      html = '<div class="ph-fallback">' +
+        (it.driveUrl
+          ? '사진 미리보기는 최근 5건만 보여요.<br>이 사진은 드라이브에서 확인해 주세요.<br><br><a href="' + esc(it.driveUrl) + '" target="_blank" rel="noopener">드라이브에서 사진 열기 ↗</a>'
+          : '사진 미리보기가 없어요.<br>드라이브에서 확인해 주세요.') +
+        '</div>';
+    }
+
+    var gpsLine = isGps(it)
+      ? 'GPS ' + esc(it.lat) + ', ' + esc(it.lon)
+      : '위치 정보 없음';
+
+    html += '<div class="meta">' +
+      '<div class="time">' + esc(it.time || '') + ' 주차</div>' +
+      '<div class="gps">' + gpsLine + '</div>' +
+      (it.name ? '<div class="name">' + esc(it.name) + '</div>' : '');
+
+    if (isGps(it)) {
+      var m = mapLinks(it);
+      html += '<div class="maps">' +
+        '<a class="map-btn naver" href="' + esc(m.naver) + '" target="_blank" rel="noopener">네이버지도로 열기</a>' +
+        '<a class="map-btn kakao" href="' + esc(m.kakao) + '" target="_blank" rel="noopener">카카오맵으로 열기</a>' +
+        '</div><div class="sub-acts">' +
+        '<button class="ghost" id="copyBtn" data-lat="' + esc(it.lat) + '" data-lon="' + esc(it.lon) + '">좌표 복사</button>' +
+        (it.driveUrl ? '<a class="ghost" href="' + esc(it.driveUrl) + '" target="_blank" rel="noopener">드라이브 원본</a>' : '') +
+        '</div>';
+    } else if (it.driveUrl) {
+      html += '<div class="sub-acts"><a class="ghost" href="' + esc(it.driveUrl) + '" target="_blank" rel="noopener">드라이브 원본</a></div>';
+    }
+
+    html += '</div>';
+    hero.innerHTML = html;
+
+    var copyBtn = $('copyBtn');
+    if (copyBtn) {
+      copyBtn.addEventListener('click', function () {
+        var text = copyBtn.getAttribute('data-lat') + ',' + copyBtn.getAttribute('data-lon');
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () { flash(copyBtn, '복사됨'); }, function () { flash(copyBtn, text); });
+        } else {
+          flash(copyBtn, text);
+        }
+      });
+    }
+  }
+
+  function flash(btn, text) {
+    var old = btn.textContent;
+    btn.textContent = text;
+    setTimeout(function () { btn.textContent = old; }, 1600);
+  }
+
+  function renderList() {
+    var list = $('list');
+    $('listNote').textContent = items.length ? items.length + '건' : '';
+    if (!items.length) { list.innerHTML = ''; return; }
+
+    list.innerHTML = items.map(function (it, i) {
+      var thumb = it.dataUrl
+        ? '<img class="thumb" src="' + esc(it.dataUrl) + '" alt="">'
+        : '<div class="thumb empty">사진</div>';
+      var sub = isGps(it) ? esc(it.lat) + ', ' + esc(it.lon) : esc(it.name || '위치 없음');
+      return '<div class="row' + (i === selected ? ' on' : '') + '" data-i="' + i + '">' +
+        thumb +
+        '<div><div class="t">' + esc(it.time || '') + '</div><div class="s">' + sub + '</div></div>' +
+        '</div>';
+    }).join('');
+
+    Array.prototype.forEach.call(list.querySelectorAll('.row'), function (row) {
+      row.addEventListener('click', function () {
+        selected = Number(row.getAttribute('data-i')) || 0;
+        renderHero();
+        renderList();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    });
+  }
+
+  function showNotice(err) {
+    var box = $('notice');
+    box.classList.remove('hidden');
+    box.innerHTML =
+      '<h3>실시간 데이터를 아직 못 받았어요</h3>' +
+      '<ol>' +
+        '<li>차에 넣은 <b>PolestarDash v1.6.0 앱은 그대로</b> 두세요.</li>' +
+        '<li>구글 Apps Script의 <b>Code.gs</b>를 새 버전으로 바꾸고 <b>새 버전으로 배포</b>하면 주차 사진·위치가 여기에 뜹니다.</li>' +
+        '<li>즉시 확인하려면 아래 드라이브 폴더에서 사진을 볼 수 있어요.</li>' +
+      '</ol>' +
+      '<p><a href="https://drive.google.com/drive/search?q=PolestarDash-ParkAssist" target="_blank" rel="noopener">구글 드라이브 주차 사진 폴더 열기 ↗</a></p>' +
+      '<span class="code">' + esc(err && err.message ? 'ERR: ' + err.message : 'ERR: unknown') + '</span>';
+  }
+
+  // ---------- boot ----------
+  function boot() {
+    load();
+  }
+
+  $('refreshBtn').addEventListener('click', function () {
+    load();
+  });
+
+  if (unlocked()) { boot(); } else { showGate(); }
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('sw.js', { scope: './' }).catch(function () {});
+    });
+  }
+})();
+</script>
+</body>
+</html>
