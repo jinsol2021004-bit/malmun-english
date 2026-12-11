@@ -1,7 +1,7 @@
 {
-  "name": "Polestar 4 주차 확인",
-  "short_name": "Polestar 주차",
-  "description": "폴스타 4가 마지막으로 주차한 위치와 사진을 폰에서 바로 확인합니다.",
+  "name": "PolestarJS 주차 · 주행기록",
+  "short_name": "PolestarJS",
+  "description": "폴스타 4가 마지막으로 주차한 위치와 최근 주행기록을 폰에서 바로 확인합니다.",
   "lang": "ko",
   "dir": "ltr",
   "start_url": "/malmun-english/park/",

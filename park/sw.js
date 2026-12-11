@@ -1,5 +1,6 @@
-/* Polestar 4 주차 확인 — 최소 서비스 워커 (오프라인 껍데기 캐시) */
-var CACHE = 'p4-park-v2';
+/* PolestarJS 주차 · 주행기록 — 최소 서비스 워커 (오프라인 껍데기 캐시)
+   v3: 주행기록 탭이 붙은 새 index.html 을 기존 사용자가 즉시 받도록 캐시 이름을 올렸다. */
+var CACHE = 'p4-park-v3';
 var ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', function (e) {
