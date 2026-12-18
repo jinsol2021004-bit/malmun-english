@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Sol Music</title>
+<style>
+  html, body {
+    margin: 0; padding: 0; height: 100%; background: #000; overflow: hidden;
+    -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent;
+  }
+  #stage { position: absolute; top: 0; right: 0; bottom: 0; left: 0; }
+  #yt { width: 100%; height: 100%; }
+  #yt iframe { width: 100% !important; height: 100% !important; border: 0; }
+</style>
+</head>
+<body>
+<div id="stage"><div id="yt"></div></div>
+<script src="https://www.youtube.com/iframe_api"></script>
+<script>/* Sol Player — the controller for YouTube's own IFrame player.
+ *
+ * The app loads this file into assets/ytplayer.html in place of the player-js marker and serves
+ * the whole page to a WebView at a real third-party https page on the user's GitHub Pages
+ * (https://jinsol2021004-bit.github.io/malmun-english/sol-music/ytplayer.html). That origin —
+ * not youtube.com's own — is the player's `origin` var, so YouTube treats the iframe as a normal
+ * external embed (a youtube.com page embedding itself was refused with error 152).
+ *
+ * Two directions of traffic:
+ *   Android -> here   SolPlayer.loadVideo(id) / play() / pause() / seek(ms) / stop() / state()
+ *   here -> Android   SolBridge.ready(seconds) / state(code) / tick(ms, ms) / error(code) / log(text)
+ *
+ * The JS is deliberately free of anything Android-specific so test/ytplayer_test.js can run it
+ * in Rhino against a fake YT object.
+ */
+(function (global) {
+  'use strict';
+
+  var api = {};
+  var player = null;
+  var pendingId = '';
+  var state = {
+    ready: false,
+    playing: false,
+    position: 0,
+    duration: 0,
+    videoId: '',
+    errors: 0
+  };
+  var lastSent = { position: -1, duration: -1, playing: false };
+
+  /* ---------------------------------------------------------------- talk to Java */
+
+  function post(name) {
+    var bridge = global.SolBridge;
+    if (!bridge) return false;
+    var fn = bridge[name];
+    if (typeof fn !== 'function') return false;
+    try {
+      fn.apply(bridge, Array.prototype.slice.call(arguments, 1));
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function seconds(value) {
+    return typeof value === 'number' && isFinite(value) && value > 0 ? value : 0;
+  }
+
+  /* --------------------------------------------------------------------- the API */
+
+  api.playerVars = function () {
+    return {
+      autoplay: 1,
+      controls: 0,
+      disablekb: 1,
+      playsinline: 1,
+      rel: 0,
+      modestbranding: 1,
+      iv_load_policy: 3,
+      fs: 0,
+      enablejsapi: 1,
+      origin: 'https://jinsol2021004-bit.github.io'
+    };
+  };
+
+  /* Creates the player once the IFrame API is on the page. */
+  api.boot = function () {
+    if (player) return true;
+    if (!global.YT || typeof global.YT.Player !== 'function') return false;
+    var host = global.document ? global.document.getElementById('yt') : null;
+    if (!host) return false;
+    try {
+      player = new global.YT.Player(host, {
+        width: '100%',
+        height: '100%',
+        playerVars: api.playerVars(),
+        events: {
+          onReady: api.onReady,
+          onStateChange: api.onState,
+          onError: api.onError
+        }
+      });
+    } catch (e) {
+      player = null;
+      post('log', 'player create failed: ' + e);
+      return false;
+    }
+    return true;
+  };
+
+  api.onReady = function () {
+    state.ready = true;
+    var id = pendingId;
+    pendingId = '';
+    if (id) api.loadVideo(id);
+    else api.play();
+    post('ready', Math.round(seconds(api.duration())));
+  };
+
+  api.loadVideo = function (id) {
+    if (!id) return false;
+    state.videoId = id;
+    if (!player) {
+      pendingId = id;
+      api.boot();
+      return true;
+    }
+    if (!state.ready) {
+      pendingId = id;
+      return true;
+    }
+    try {
+      if (typeof player.loadVideoById === 'function') player.loadVideoById(id);
+      else if (typeof player.cueVideoById === 'function') {
+        player.cueVideoById(id);
+        api.play();
+      }
+      return true;
+    } catch (e) {
+      post('log', 'loadVideoById failed: ' + e);
+      return false;
+    }
+  };
+
+  api.play = function () {
+    try {
+      if (player && typeof player.playVideo === 'function') player.playVideo();
+    } catch (e) {
+      post('log', 'playVideo failed: ' + e);
+    }
+  };
+
+  api.pause = function () {
+    try {
+      if (player && typeof player.pauseVideo === 'function') player.pauseVideo();
+    } catch (e) {
+    }
+  };
+
+  api.stop = function () {
+    try {
+      if (player && typeof player.stopVideo === 'function') player.stopVideo();
+    } catch (e) {
+    }
+  };
+
+  api.seek = function (ms) {
+    var target = typeof ms === 'number' && isFinite(ms) && ms > 0 ? ms : 0;
+    try {
+      if (player && typeof player.seekTo === 'function') player.seekTo(target / 1000, true);
+    } catch (e) {
+      post('log', 'seekTo failed: ' + e);
+    }
+  };
+
+  api.duration = function () {
+    try {
+      if (player && typeof player.getDuration === 'function') return seconds(player.getDuration());
+    } catch (e) {
+    }
+    return 0;
+  };
+
+  api.position = function () {
+    try {
+      if (player && typeof player.getCurrentTime === 'function') return seconds(player.getCurrentTime());
+    } catch (e) {
+    }
+    return 0;
+  };
+
+  /* 1 playing, 2 paused, 3 buffering, 0 ended, 5 cued, -1 unstarted. */
+  api.onState = function (event) {
+    var code = event && typeof event.data === 'number' ? event.data : -1;
+    state.playing = code === 1;
+    var total = api.duration();
+    if (total > 0) state.duration = total;
+    post('state', code);
+  };
+
+  /* 2 bad id, 5 html5 error, 100 gone, 101/150 embedding refused, 153 client refused. */
+  api.onError = function (event) {
+    state.errors += 1;
+    post('error', event && typeof event.data === 'number' ? event.data : 0);
+  };
+
+  /* Four times a second, but only when something moved. */
+  api.tick = function () {
+    if (!state.ready) return;
+    var now = api.position();
+    var total = api.duration();
+    if (total > 0) state.duration = total;
+    state.position = now;
+    var sent = Math.round(now * 1000);
+    var sentTotal = Math.round(total * 1000);
+    if (!state.playing && sent === lastSent.position && sentTotal === lastSent.duration
+        && state.playing === lastSent.playing) {
+      return;
+    }
+    lastSent.position = sent;
+    lastSent.duration = sentTotal;
+    lastSent.playing = state.playing;
+    post('tick', sent, sentTotal);
+  };
+
+  api.state = function () {
+    return {
+      ready: state.ready,
+      playing: state.playing,
+      position: Math.round(state.position * 1000),
+      duration: Math.round(state.duration * 1000),
+      videoId: state.videoId,
+      errors: state.errors
+    };
+  };
+
+  global.SolPlayer = api;
+
+  global.onYouTubeIframeAPIReady = function () {
+    api.boot();
+  };
+
+  if (typeof global.setInterval === 'function') {
+    global.setInterval(api.tick, 250);
+  }
+})(this);
+</script>
+</body>
+</html>
