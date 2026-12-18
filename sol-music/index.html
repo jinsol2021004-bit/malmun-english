@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="Sol music" />
-<link rel="stylesheet" href="styles.css?v=2" />
+<link rel="stylesheet" href="styles.css?v=3" />
 </head>
 <body>
 <div class="app" id="app">
@@ -38,10 +38,10 @@
   </div>
 
   <nav class="tabs" id="tabs">
-    <button class="tab" data-tab="home" type="button"><span class="tab-ico">♬</span><span>홈</span></button>
-    <button class="tab" data-tab="chart" type="button"><span class="tab-ico">▮▮</span><span>차트</span></button>
-    <button class="tab" data-tab="search" type="button"><span class="tab-ico">⌕</span><span>검색</span></button>
-    <button class="tab" data-tab="mine" type="button"><span class="tab-ico">♪</span><span>내 음악</span></button>
+    <button class="tab" data-tab="home" type="button"><span class="tab-ico"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 3.2 21 11h-3v9h-4.4v-5.6H10.4V20H6v-9H3z" fill="currentColor"/></svg></span><span>홈</span></button>
+    <button class="tab" data-tab="chart" type="button"><span class="tab-ico"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="4" y="11" width="3.4" height="9" fill="currentColor"/><rect x="10.3" y="5" width="3.4" height="15" fill="currentColor"/><rect x="16.6" y="8.5" width="3.4" height="11.5" fill="currentColor"/></svg></span><span>차트</span></button>
+    <button class="tab" data-tab="search" type="button"><span class="tab-ico"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.3 15.3 21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><span>검색</span></button>
+    <button class="tab" data-tab="mine" type="button"><span class="tab-ico"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="9" cy="17.6" r="2.8" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M11.8 17.6V5l6.4-1.6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg></span><span>내 음악</span></button>
   </nav>
 
   <section class="player" id="player" hidden>
@@ -78,6 +78,6 @@
   <div class="toast" id="toast" hidden></div>
   <audio id="audio" preload="none"></audio>
 </div>
-<script src="app.js?v=2"></script>
+<script src="app.js?v=3"></script>
 </body>
 </html>

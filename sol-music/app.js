@@ -202,8 +202,20 @@ async function refreshChart(force) {
 async function itunesSearch(term, limit) {
   const url = ENDPOINTS.itunes + '?term=' + encodeURIComponent(term)
     + '&media=music&entity=song&limit=' + (limit || 6);
-  const res = await fetch(url);
-  if (!res.ok) throw new Error('iTunes HTTP ' + res.status);
+  let res = null;
+  let lastError = null;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      res = await fetch(url, { cache: 'no-store' });
+      if (res.ok) break;
+      lastError = new Error('iTunes HTTP ' + res.status);
+    } catch (e) {
+      lastError = e;
+    }
+    res = null;
+    await new Promise((r) => setTimeout(r, 400));
+  }
+  if (!res || !res.ok) throw lastError || new Error('iTunes 연결 실패');
   const json = await res.json();
   return (json.results || [])
     .filter((r) => !r.kind || r.kind === 'song')
@@ -310,8 +322,9 @@ async function eqPrepare(previewUrl) {
   if (eqState.built) return eqState.corsOk;
   // A real cross-origin read is the only honest test of whether Web Audio can use this audio.
   try {
-    const res = await fetch(previewUrl, { headers: { Range: 'bytes=0-1' } });
-    if (!res.ok && res.status !== 206) throw new Error('HTTP ' + res.status);
+    // HEAD is a CORS-simple request: no preflight, and it still proves the CDN allows us.
+    const res = await fetch(previewUrl, { method: 'HEAD' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
     eqState.corsOk = true;
   } catch (e) {
     eqState.error = 'CORS ' + (e.message || e);
