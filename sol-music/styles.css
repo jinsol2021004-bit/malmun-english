@@ -248,6 +248,7 @@ body { min-height: 100vh; }
   bottom: 0;
   z-index: 6;
 }
+.mini[hidden] { display: none; }
 .mini-art { width: 44px; height: 44px; border-radius: 10px; object-fit: cover; background: var(--card2); }
 .mini-text { flex: 1; min-width: 0; }
 .mini-title { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

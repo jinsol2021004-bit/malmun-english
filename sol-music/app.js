@@ -137,7 +137,9 @@ async function loadSeedChart() {
   try {
     const r = await fetch(ENDPOINTS.seed, { cache: 'force-cache' });
     if (!r.ok) return [];
-    return await r.json();
+    const json = await r.json();
+    // The seed carries the same shape the app writes: { fetchedAt, source, tracks }.
+    return Array.isArray(json) ? json : (json.tracks || []);
   } catch (e) {
     return [];
   }
