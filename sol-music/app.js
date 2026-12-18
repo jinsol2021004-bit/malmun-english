@@ -12,6 +12,20 @@
  */
 'use strict';
 
+// If anything throws before the first paint, say so on the page instead of leaving it blank.
+window.addEventListener('error', (e) => {
+  const screen = document.getElementById('screen');
+  if (screen && screen.innerHTML.length === 0) {
+    screen.innerHTML = '<div class="empty">화면을 그리지 못했어요: ' + (e.message || 'script error') + '</div>';
+  }
+});
+window.addEventListener('unhandledrejection', (e) => {
+  const screen = document.getElementById('screen');
+  if (screen && screen.innerHTML.length === 0) {
+    screen.innerHTML = '<div class="empty">화면을 그리지 못했어요: ' + ((e.reason && e.reason.message) || e.reason) + '</div>';
+  }
+});
+
 const ENDPOINTS = {
   chartMirror: 'https://r.jina.ai/https://music.bugs.co.kr/chart',
   itunes: 'https://itunes.apple.com/search',
