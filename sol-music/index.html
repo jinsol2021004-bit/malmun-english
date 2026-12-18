@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1" />
+<title>Sol music</title>
+<meta name="description" content="Sol music — 실시간 차트, 상황별 믹스, 가사까지. 광고 없음." />
+<meta name="theme-color" content="#0B0D12" />
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32" />
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Sol music" />
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<div class="app" id="app">
+
+  <header class="topbar">
+    <div class="brand">Sol music</div>
+    <span class="badge">광고없음</span>
+    <button class="ghost" id="settingsBtn" type="button">설정</button>
+  </header>
+
+  <main class="screen" id="screen"></main>
+
+  <div class="mini" id="mini" hidden>
+    <img class="mini-art" id="miniArt" alt="" />
+    <div class="mini-text">
+      <div class="mini-title" id="miniTitle">—</div>
+      <div class="mini-sub" id="miniSub"></div>
+    </div>
+    <button class="icon-btn" id="miniPrev" type="button" aria-label="이전 곡">⏮</button>
+    <button class="icon-btn big" id="miniPlay" type="button" aria-label="재생/일시정지">⏸</button>
+    <button class="icon-btn" id="miniNext" type="button" aria-label="다음 곡">⏭</button>
+  </div>
+
+  <nav class="tabs" id="tabs">
+    <button class="tab" data-tab="home" type="button"><span class="tab-ico">♬</span><span>홈</span></button>
+    <button class="tab" data-tab="chart" type="button"><span class="tab-ico">▮▮</span><span>차트</span></button>
+    <button class="tab" data-tab="search" type="button"><span class="tab-ico">⌕</span><span>검색</span></button>
+    <button class="tab" data-tab="mine" type="button"><span class="tab-ico">♪</span><span>내 음악</span></button>
+  </nav>
+
+  <section class="player" id="player" hidden>
+    <div class="player-top">
+      <button class="icon-btn" id="closePlayer" type="button" aria-label="닫기">⌄</button>
+      <div class="player-label">재생 중</div>
+      <button class="chip-add" id="addBtn" type="button">＋ 목록</button>
+    </div>
+    <img class="player-art" id="playerArt" alt="" />
+    <div class="player-title" id="playerTitle">—</div>
+    <div class="player-artist" id="playerArtist"></div>
+    <div class="player-badge" id="playerBadge"></div>
+    <button class="eq-chip" id="eqChip" type="button">AI EQ · 기본</button>
+    <a class="player-link" id="playerLink" target="_blank" rel="noopener" hidden>YouTube에서 전체 곡 열기 ›</a>
+
+    <div class="seek-wrap">
+      <input type="range" id="seek" min="0" max="1000" value="0" step="1" aria-label="재생 위치" />
+      <div class="times"><span id="posText">0:00</span><span id="durText">0:00</span></div>
+    </div>
+
+    <div class="controls">
+      <button class="icon-btn" id="pPrev" type="button" aria-label="이전 곡">⏮</button>
+      <button class="play-big" id="pPlay" type="button" aria-label="재생/일시정지">⏸</button>
+      <button class="icon-btn" id="pNext" type="button" aria-label="다음 곡">⏭</button>
+    </div>
+
+    <div class="lyrics-head">
+      <span>가사</span>
+      <button class="mini-link" id="lyricsToggle" type="button">접기</button>
+    </div>
+    <div class="lyrics" id="lyrics"></div>
+  </section>
+
+  <div class="toast" id="toast" hidden></div>
+  <audio id="audio" preload="none"></audio>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
