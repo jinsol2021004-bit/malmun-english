@@ -1,5 +1,5 @@
 /* Sol music service worker: the shell stays available offline, API answers do not. */
-const CACHE = 'solmusic-v3';
+const CACHE = 'solmusic-v4';
 const SHELL = [
   './',
   'index.html',

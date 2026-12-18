@@ -225,6 +225,7 @@ async function itunesSearch(term, limit) {
       album: r.collectionName || '',
       art: upscale(r.artworkUrl100 || ''),
       preview: r.previewUrl || '',
+      genre: r.primaryGenreName || '',
       duration: Math.round((r.trackTimeMillis || 0) / 1000),
       rank: 0,
       trackId: '',
@@ -259,6 +260,7 @@ async function resolvePreview(track) {
     if (s > bestScore) { bestScore = s; best = r; }
   });
   track.preview = best.preview;
+  if (!track.genre && best.genre) track.genre = best.genre;
   if (!track.art && best.art) track.art = best.art;
   if (!track.duration) track.duration = best.duration;
   track.album = track.album || best.album;
@@ -518,8 +520,7 @@ async function playCurrent() {
     state.preparing = false;
     state.kind = 'preview';
     state.source = 'iTunes 미리듣기';
-    const genre = eqClassify(track, track.genre);
-    track.genre = track.genre || '';
+    const genre = eqClassify(track, track.genre || ready.genre);
     await eqPrepare(ready.preview);
     if (eqState.ctx && eqState.ctx.state === 'suspended') eqState.ctx.resume().catch(() => {});
     eqApply(genre);
